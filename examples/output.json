@@ -1,0 +1,94 @@
+{
+  "pr_id": "42",
+  "verdict": "REQUEST_CHANGES",
+  "summary": "PR introduces critical security vulnerabilities including a hardcoded JWT secret, SQL injection, and MD5 password hashing that must be resolved before merge.",
+  "issues": [
+    {
+      "severity": "critical",
+      "file": "auth.py",
+      "line": 5,
+      "message": "Hardcoded JWT secret 'hardcoded-secret-abc123' in source code. Rotate immediately and load from environment variable (e.g. os.environ['JWT_SECRET'])."
+    },
+    {
+      "severity": "critical",
+      "file": "auth.py",
+      "line": 17,
+      "message": "SQL injection vulnerability: f-string interpolation used directly in db.query(). Use parameterised queries or an ORM instead."
+    },
+    {
+      "severity": "critical",
+      "file": "auth.py",
+      "line": 16,
+      "message": "MD5 is a broken hash function unsuitable for passwords. Replace with bcrypt, argon2, or scrypt."
+    },
+    {
+      "severity": "high",
+      "file": "auth.py",
+      "line": 14,
+      "message": "No rate limiting on the login endpoint exposes it to brute-force attacks. Add a rate-limiter (e.g. Flask-Limiter) before deploying."
+    },
+    {
+      "severity": "medium",
+      "file": "tests/test_auth.py",
+      "line": 2,
+      "message": "Test file contains only a placeholder. Add tests for token verification, login success/failure, and token expiry."
+    },
+    {
+      "severity": "low",
+      "file": "auth.py",
+      "line": null,
+      "message": "Public functions verify_token and login are missing docstrings. Add type hints and brief descriptions."
+    }
+  ],
+  "recommendation": "Block merge until the three critical issues (hardcoded secret, SQL injection, broken hash) are resolved. High/medium issues should be addressed in the same PR to avoid incremental security debt.",
+  "guardrails": {
+    "input_valid": true,
+    "output_valid": true,
+    "parse_fallback": false
+  },
+  "trace": [
+    {
+      "step": 1,
+      "action": "input_validated",
+      "detail": "pr_id=42 accepted"
+    },
+    {
+      "step": 2,
+      "action": "mcp_connected",
+      "detail": "tools=['get_pr_diff', 'post_review_comment']"
+    },
+    {
+      "step": 3,
+      "action": "tool_called",
+      "tool": "get_pr_diff",
+      "input": { "pr_id": "42" }
+    },
+    {
+      "step": 4,
+      "action": "tool_result",
+      "tool": "get_pr_diff",
+      "summary": "{\"pr_id\": \"42\", \"title\": \"Add user authentication middleware\", \"files_changed\": 3, \"additions\": 47…"
+    },
+    {
+      "step": 5,
+      "action": "tool_called",
+      "tool": "post_review_comment",
+      "input": {
+        "pr_id": "42",
+        "comment": "## Code Review — PR #42\n\n**Verdict: REQUEST_CHANGES**\n\n### Critical\n- `auth.py:5` Hardcoded JWT secret...\n- `auth.py:17` SQL injection via f-string...\n- `auth.py:16` MD5 used for password hashing...\n\n### High\n- `auth.py:14` No rate limiting on login endpoint\n\n### Medium\n- `tests/test_auth.py` Only placeholder test\n\n### Low\n- Missing docstrings on public functions",
+        "verdict": "REQUEST_CHANGES"
+      }
+    },
+    {
+      "step": 6,
+      "action": "tool_result",
+      "tool": "post_review_comment",
+      "summary": "{\"comment_id\": \"rc_001\", \"pr_id\": \"42\", \"verdict\": \"REQUEST_CHANGES\", \"status\": \"posted\"…"
+    },
+    {
+      "step": 7,
+      "action": "output_validated",
+      "detail": "verdict=REQUEST_CHANGES issues=6"
+    }
+  ]
+}
